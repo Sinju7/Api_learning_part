@@ -2,7 +2,9 @@ from django.shortcuts import render
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .models import Student
+from .models import Student,Task
+from .serializers import Task_Serializer
+
 
 
 class StudentAPI(APIView):
@@ -37,3 +39,41 @@ class StudentAPI(APIView):
         student_data=Student.objects.get(id=student_id)
         student_data.delete()
         return Response('student data deleted successfully !!')
+
+
+#using Serializer     
+class TaskView(APIView):
+      def get(self,request):
+          all_task=Task.objects.all()
+          task_data =Task_Serializer(all_task, many=True).data
+          return Response(task_data)
+
+      def post(self,request):
+          new_task=Task_Serializer(data=request.data)
+          if new_task.is_valid():
+              new_task.save()
+              return Response("new task added!!")
+          else:
+              return Response(new_task.errors)
+          
+#seperate class for get a task by id 
+class TaskViewById(APIView):
+    def get(self,request,task_id):
+        task = Task.objects.get(id=task_id)
+        task_data = Task_Serializer(task).data
+        return Response(task_data)
+    
+    def patch(self,request,task_id):
+        task = Task.objects.get(id=task_id)
+        update_task=Task_Serializer(task,data=request.data)
+        if update_task.is_valid():
+            task.save()
+            return Response("Task updated successfully!")
+        else:
+            return Response(update_task.errors)
+        
+    def delete(self,request,task_id):
+        task = Task.objects.get(id=task_id)
+        task.delete()
+        return Response("task deleted successfully!")
+
